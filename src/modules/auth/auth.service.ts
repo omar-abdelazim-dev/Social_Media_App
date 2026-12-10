@@ -400,15 +400,16 @@ class AuthService {
       case enums.logoutEnum.all:
         const data = jwt.decode(rawToken);
         if (!data) throw new exceptions.BadRequestException("jwt is not valid");
-        if (typeof data.sub !== "string") {
-          throw new exceptions.BadRequestException("Invalid user id data type");
-        }
-        const userId = data.sub;
         await userRepo.updateOne({
-          filter: { _id: userId },
+          filter: { _id: data?.sub },
           // update time in seconds
           update: { credintialsChangedAt: Math.ceil(Date.now() / 1000) },
         });
+
+        if (typeof !data!.sub !== "string") {
+          throw new exceptions.BadRequestException("Invalid user id data type");
+        }
+        const userId = data?.sub;
         const arr = await services.cacheService.keys({
           prefix: tokenService.getPrefixRevoke(userId),
         });

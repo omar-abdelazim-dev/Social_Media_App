@@ -1,16 +1,29 @@
+import { GraphQLError } from "graphql";
+
 export class ApllicationException extends Error {
   constructor(
     public status: number,
     override message: string,
+    cause?: unknown,
   ) {
-    super();
+    super(message, { cause });
     this.name = this.constructor.name;
   }
 }
 
+export const mapGraphQlError = (err: ApllicationException) => {
+  throw new GraphQLError(err.message || "Internal Server Error", {
+    extensions: {
+      statusCode: err.status || 500,
+      cause: err.cause,
+    },
+    cause: err.cause,
+  });
+};
+
 export class BadRequestException extends ApllicationException {
   constructor(message: string = "Bad Reqeust", cause?: unknown) {
-    super(400, message);
+    super(400, message, cause);
   }
 }
 

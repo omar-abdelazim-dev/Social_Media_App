@@ -1,5 +1,6 @@
 import mongoose, { Schema, Types, type HydratedDocument } from "mongoose";
 import { enums, type IPost } from "../../common/index.js";
+import { userModel } from "./user.model.js";
 
 const postSchema = new mongoose.Schema<IPost>(
   {
@@ -16,9 +17,9 @@ const postSchema = new mongoose.Schema<IPost>(
     },
     createdBy: {
       type: Types.ObjectId,
-      requierd: true,
+      ref: userModel.collection.name,
     },
-    tags: [Types.ObjectId],
+    tags: [{ type: Types.ObjectId, ref: userModel.collection.name }],
     deletedAt: Date,
     restoredAt: Date,
     folderId: String,
@@ -105,6 +106,12 @@ postSchema.pre(
     });
   },
 );
+
+postSchema.virtual("comments", {
+  ref: "comment",
+  localField: "commentId",
+  foreignField: "_id",
+});
 
 export type HPost = HydratedDocument<IPost>;
 export const postModel = mongoose.model<IPost>("post", postSchema, "post");

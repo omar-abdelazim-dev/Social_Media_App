@@ -3,6 +3,7 @@ import { redis_uri } from "../../config/config.service.js";
 
 export class CacheService {
   private readonly client: RedisClientType;
+
   constructor() {
     this.client = createClient({
       url: redis_uri,
@@ -77,6 +78,44 @@ export class CacheService {
 
   async incr({ key }: { key: string }): Promise<number> {
     return await this.client.incr(key);
+  }
+
+  getUserSocketToken = (userId: string): string =>
+    `socket::token::user::${userId?.toString()}`;
+
+  async addSocketId({
+    userId,
+    socketId,
+  }: {
+    userId: string;
+    socketId: string;
+  }): Promise<number> {
+    const key = this.getUserSocketToken(userId);
+    return await this.sAdd({
+      key,
+      value: socketId,
+    });
+  }
+
+  async removeSocketId({
+    userId,
+    socketId,
+  }: {
+    userId: string;
+    socketId: string;
+  }): Promise<number> {
+    const key = this.getUserSocketToken(userId);
+    return await this.sRem({
+      key,
+      value: socketId,
+    });
+  }
+
+  async getSockets({ userId }: { userId: string }): Promise<string[]> {
+    const key = this.getUserSocketToken(userId);
+    return await this.sMem({
+      key,
+    });
   }
 }
 

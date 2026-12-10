@@ -9,6 +9,13 @@ export type {
   IFile,
   IFollowing,
   IPost,
+  IFreindsRequest,
+  ILikes,
+  IComment,
+  INotification,
+  ISocket,
+  IChat,
+  IChatMessage,
 } from "./interface/index.js";
 export {
   roleBasedAccessMiddleware,
@@ -20,16 +27,29 @@ export {
   multerLocal,
   multerMemory,
   processFiles,
+  GQLValidator,
 } from "./middleware/index.js";
-export { generalFeilds, tokenService,getPostFilter } from "./utils/index.js";
-export * as enums from "../common/enum/index.js";
+export { generalFeilds, tokenService, getPostFilter } from "./utils/index.js";
 export {
   userRepo,
   postRepo,
+  likesRepo,
+  freindsRequestRepo,
+  commentRepo,
+  chatRepo,
+  notificationRepo,
+  chatMessageRepo,
   type BaseRepo,
   type UserRepo,
   type PostRepo,
+  type FreindsRequestRepo,
+  type LikesRepo,
+  type CommentRepo,
+  type ChatRepo,
+  type NotificationRepo,
+  type ChatMessageRepo,
 } from "./repo/index.js";
+export * as enums from "../common/enum/index.js";
 export * as services from "./services/index.js";
 export * as security from "./security/index.js";
 export { eventEmitter } from "./events/email.events.js";
